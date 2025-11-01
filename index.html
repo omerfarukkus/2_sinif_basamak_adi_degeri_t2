@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. Sınıf Basamak Değeri Testi</title>
+    <!-- Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Quicksand fontunu uygula */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            /* Ekran görüntüsündeki gibi koyu arka plan */
+            background-color: #2D3748; /* gray-800 */
+        }
+
+        /* Test kartına koyu tema uygula */
+        #quiz-card {
+            background-color: #4A5568; /* gray-700 */
+            border-color: #D97706; /* amber-600 (kahverengi tonu) olarak değiştirildi */
+            color: #E2E8F0; /* gray-200 */
+            border-width: 2px; /* 2px olarak kalıyor */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* Daha belirgin gölge */
+        }
+
+        /* Soru metni rengi */
+        #question-text {
+            color: #E2E8F0; /* gray-200 */
+        }
+
+        /* Soru sayacı arka planı */
+        #question-counter {
+            background-color: #2D3748; /* gray-800 */
+        }
+
+        /* Seçeneklerin harf kutuları için özel renkler */
+        .option-letter-a { background-color: #F59E0B; } /* orange-400 */
+        .option-letter-b { background-color: #60A5FA; } /* blue-400 */
+        .option-letter-c { background-color: #EC4899; } /* pink-500 */
+
+        /* Seçenek düğmeleri için koyu tema */
+        .options-button {
+            background-color: #2D3748; /* gray-800 */
+            border-color: #4A5568; /* gray-700 */
+            color: #E2E8F0; /* gray-200 */
+        }
+
+        .options-button:hover {
+            background-color: #4A5568; /* gray-700 */
+        }
+        
+        /* Seçenek içindeki metin rengi */
+        .options-button .text-gray-700 {
+            color: #E2E8F0; /* gray-200 */
+        }
+
+        /* Cevap geri bildirimi için animasyon */
+        .flash-correct {
+            animation: flash-green 1s;
+        }
+        .flash-wrong {
+            animation: flash-red 1s;
+        }
+
+        @keyframes flash-green {
+            0%, 100% { background-color: #2D3748; border-color: #4A5568; } /* Koyu tema renkleri */
+            50% { background-color: #10B981; border-color: #047857; } /* green-500 */
+        }
+
+        @keyframes flash-red {
+            0%, 100% { background-color: #2D3748; border-color: #4A5568; } /* Koyu tema renkleri */
+            50% { background-color: #EF4444; border-color: #B91C1C; } /* red-500 */
+        }
+
+        /* Sonuç ekranı buton rengi */
+        #restart-button {
+            background-color: #60A5FA; /* blue-400 */
+        }
+        #restart-button:hover {
+            background-color: #3B82F6; /* blue-500 */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Ana Test Kartı --><div id="quiz-card" class="w-full max-w-xl rounded-2xl shadow-2xl p-6 sm:p-8 overflow-hidden">
+        
+        <!-- Üst Bar --><div class="flex justify-between items-center mb-6">
+            <!-- Kalp İkonları --><div id="heart-icons" class="flex space-x-1">
+                <!-- Kalpler buraya JS ile eklenecek --></div>
+            
+            <!-- Soru Sayacı --><div id="question-counter" class="text-white text-sm sm:text-base font-bold px-4 py-2 rounded-lg">
+                Soru 1/12
+            </div>
+        </div>
+
+        <!-- Soru Alanı --><div id="quiz-content">
+            <!-- Soru Metni --><h2 id="question-text" class="text-2xl sm:text-3xl font-bold text-center my-8 sm:my-12 min-h-[100px] flex items-center justify-center">
+                Soru yükleniyor...
+            </h2>
+            
+            <!-- Seçenekler --><div id="options-container" class="space-y-3">
+                <!-- Seçenekler buraya JS ile eklenecek --></div>
+        </div>
+
+        <!-- Sonuç Ekranı (Başlangıçta gizli) --><div id="result-container" class="hidden text-center">
+            <h2 class="text-3xl font-bold mb-4">Test Bitti!</h2>
+            <p id="score-text" class="text-2xl mb-8">
+                Skorunuz: 12/12
+            </p>
+            <button id="restart-button" class="text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors">
+                Yeniden Başla
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Geri Bildirim Mesajı (Gizli) --><div id="message-overlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white p-8 rounded-lg shadow-xl text-center">
+            <p id="message-text" class_name="text-3xl font-bold"></p>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Sorular ---
+        const questions = [
+            {
+                question: "Birler basamağında 7, onlar basamağında 4 olan sayı kaçtır?",
+                options: [
+                    { text: "47", correct: true, letter: "A" },
+                    { text: "74", correct: false, letter: "B" },
+                    { text: "40", correct: false, letter: "C" }
+                ]
+            },
+            {
+                question: "Onlar basamağında 9, birler basamağında 2 olan sayı kaçtır?",
+                options: [
+                    { text: "29", correct: false, letter: "A" },
+                    { text: "92", correct: true, letter: "B" },
+                    { text: "90", correct: false, letter: "C" }
+                ]
+            },
+            {
+                question: "63 sayısının onlar basamağındaki sayının basamak değeri kaçtır?",
+                options: [
+                    { text: "6", correct: false, letter: "A" },
+                    { text: "3", correct: false, letter: "B" },
+                    { text: "60", correct: true, letter: "C" }
+                ]
+            },
+            {
+                question: "75 sayısının birler basamağının basamak değeri kaçtır?",
+                options: [
+                    { text: "5", correct: true, letter: "A" },
+                    { text: "50", correct: false, letter: "B" },
+                    { text: "7", correct: false, letter: "C" }
+                ]
+            },
+            {
+                question: "Seksen bir sayısının birler basamağının basamak değeri kaçtır?",
+                options: [
+                    { text: "80", correct: false, letter: "A" },
+                    { text: "1", correct: true, letter: "B" },
+                    { text: "8", correct: false, letter: "C" }
+                ]
+            },
+            {
+                question: "Hangi sayının onlar basamağında 6 rakamı vardır?",
+                options: [
+                    { text: "16", correct: false, letter: "A" },
+                    { text: "65", correct: true, letter: "B" },
+                    { text: "26", correct: false, letter: "C" }
+                ]
+            },
+            {
+                question: "Hangi sayıda daha az onluk vardır?",
+                options: [
+                    { text: "52", correct: false, letter: "A" },
+                    { text: "68", correct: false, letter: "B" },
+                    { text: "41", correct: true, letter: "C" }
+                ]
+            },
+            {
+                question: "Hangi sayının birler basamağındaki sayı 0'dır?",
+                options: [
+                    { text: "Yetmiş beş (75)", correct: false, letter: "A" },
+                    { text: "Yirmi (20)", correct: true, letter: "B" },
+                    { text: "Otuz yedi (37)", correct: false, letter: "C" }
+                ]
+            },
+            {
+                question: "Elli dokuz şeklinde okunan sayının onlar basamağındaki rakam kaçtır?",
+                options: [
+                    { text: "9", correct: false, letter: "A" },
+                    { text: "50", correct: false, letter: "B" },
+                    { text: "5", correct: true, letter: "C" }
+                ]
+            },
+            {
+                question: "Kırk iki şeklinde okunan sayının birler basamağındaki rakam kaçtır?",
+                options: [
+                    { text: "2", correct: true, letter: "A" },
+                    { text: "20", correct: false, letter: "B" },
+                    { text: "4", correct: false, letter: "C" }
+                ]
+            },
+            {
+                question: "7 onluk 1 birlikten oluşan sayının onlar basamağındaki rakam kaçtır?",
+                options: [
+                    { text: "1", correct: false, letter: "A" },
+                    { text: "70", correct: false, letter: "B" },
+                    { text: "7", correct: true, letter: "C" }
+                ]
+            },
+            {
+                question: "3 birlik 5 onluktan oluşan sayının birler basamağındaki rakam kaçtır?",
+                options: [
+                    { text: "5", correct: false, letter: "A" },
+                    { text: "3", correct: true, letter: "B" },
+                    { text: "50", correct: false, letter: "C" }
+                ]
+            }
+        ];
+
+        // --- DOM Elementleri ---
+        const quizCard = document.getElementById('quiz-card');
+        const heartIconsContainer = document.getElementById('heart-icons'); // Yeni eklendi
+        const questionCounter = document.getElementById('question-counter');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const resultContainer = document.getElementById('result-container');
+        const scoreText = document.getElementById('score-text');
+        const restartButton = document.getElementById('restart-button');
+        const messageOverlay = document.getElementById('message-overlay');
+        const messageText = document.getElementById('message-text');
+
+        // --- Test Değişkenleri ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lockSelection = false; // Cevap seçildiğinde tıklamayı engelle
+        const totalHearts = 4; // Toplam kalp sayısı 4'e çıkarıldı
+        let remainingHearts = totalHearts; // Kalan kalp sayısı
+
+        // --- Fonksiyonlar ---
+
+        /** Kalp ikonlarını günceller */
+        function updateHearts() {
+            heartIconsContainer.innerHTML = ''; // Önceki kalpleri temizle
+            for (let i = 0; i < totalHearts; i++) {
+                const heartSvg = `
+                    <svg class="w-7 h-7 ${i < remainingHearts ? 'text-red-500' : 'text-gray-600'}" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                    </svg>
+                `;
+                heartIconsContainer.innerHTML += heartSvg;
+            }
+        }
+
+        /** Testi başlatan ana fonksiyon */
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            remainingHearts = totalHearts; // Kalpleri sıfırla
+            lockSelection = false;
+            // Sonuçları gizle, testi göster
+            resultContainer.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            quizCard.classList.remove('hidden'); // Mobil için
+            updateHearts(); // Kalpleri güncelle
+            // İlk soruyu göster
+            showQuestion();
+        }
+
+        /** Mevcut soruyu ekrana basar */
+        function showQuestion() {
+            // Eğer sorular bittiyse veya kalp kalmadıysa sonuçları göster
+            if (currentQuestionIndex >= questions.length || remainingHearts <= 0) {
+                showResults();
+                return;
+            }
+
+            // Mevcut soruyu al
+            const currentQuestion = questions[currentQuestionIndex];
+
+            // Soru sayacını güncelle
+            questionCounter.textContent = `Soru ${currentQuestionIndex + 1}/${questions.length}`;
+
+            // Soru metnini güncelle
+            questionText.textContent = currentQuestion.question;
+
+            // Seçenekleri temizle
+            optionsContainer.innerHTML = '';
+
+            // Seçenekleri oluştur ve ekle
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = "options-button w-full text-left p-3 my-2 rounded-xl border shadow-sm hover:bg-gray-700 transition-all flex items-center"; // options-button sınıfı eklendi
+                
+                // Harf kutusu ve metni ayarla (Ekran görüntüsündeki gibi)
+                button.innerHTML = `
+                    <span class="option-letter-${option.letter.toLowerCase()} text-white font-bold text-lg w-10 h-10 flex items-center justify-center rounded-lg mr-4 flex-shrink-0">
+                        ${option.letter}
+                    </span>
+                    <span class="text-gray-200 font-semibold text-lg">
+                        ${option.text}
+                    </span>
+                `;
+                
+                // Doğru/Yanlış bilgisini butonda sakla
+                button.dataset.correct = option.correct;
+
+                // Tıklama olayı ekle
+                button.addEventListener('click', selectAnswer);
+
+                // Konteynere ekle
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        /** Bir cevap seçildiğinde çalışır */
+        function selectAnswer(e) {
+            // Eğer zaten bir cevap seçildiyse (kilitliyse) fonksiyondan çık
+            if (lockSelection) return;
+            lockSelection = true; // Seçimi kilitle
+
+            const selectedButton = e.currentTarget;
+            const isCorrect = selectedButton.dataset.correct === 'true';
+
+            // Tüm seçenekleri al
+            const allOptions = optionsContainer.querySelectorAll('button');
+
+            // Tüm seçenekleri devre dışı bırak
+            allOptions.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-70');
+            });
+
+            if (isCorrect) {
+                score++; // Skoru artır
+                // Seçileni yeşil yap
+                selectedButton.classList.remove('options-button');
+                selectedButton.classList.add('flash-correct', 'bg-green-500', 'border-green-700');
+                // Mesaj göster
+                showMessage('Doğru! 🥳', true);
+            } else {
+                remainingHearts--; // Kalp kaybet
+                updateHearts(); // Kalpleri güncelle
+                // Seçileni kırmızı yap
+                selectedButton.classList.remove('options-button');
+                selectedButton.classList.add('flash-wrong', 'bg-red-500', 'border-red-700');
+                
+                // Doğru cevabı bul ve yeşil yap
+                const correctButton = optionsContainer.querySelector('button[data-correct="true"]');
+                if (correctButton) {
+                    correctButton.classList.remove('options-button');
+                    correctButton.classList.add('bg-green-500', 'border-green-700');
+                }
+                // Mesaj göster
+                showMessage('Yanlış... 😢', false);
+            }
+
+            // 1.5 saniye sonra sonraki soruya geç
+            setTimeout(() => {
+                hideMessage();
+                currentQuestionIndex++;
+                lockSelection = false; // Kilidi aç
+                showQuestion();
+            }, 1500);
+        }
+
+        /** Sonuç ekranını gösterir */
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            
+            // Skoru yazdır
+            if (remainingHearts <= 0) {
+                scoreText.textContent = `Maalesef hakkınız bitti! Toplam ${questions.length} sorudan ${score} tanesini doğru bildiniz.`;
+            } else {
+                scoreText.textContent = `Tebrikler! Toplam ${questions.length} sorudan ${score} tanesini doğru bildiniz!`;
+            }
+        }
+
+        /** Doğru/Yanlış mesajını gösterir */
+        function showMessage(text, isCorrect) {
+            messageText.textContent = text;
+            messageText.className = "text-3xl font-bold "; // Sınıfları sıfırla
+            if (isCorrect) {
+                messageText.classList.add('text-green-600');
+            } else {
+                messageText.classList.add('text-red-600');
+            }
+            messageOverlay.classList.remove('hidden');
+        }
+
+        /** Mesajı gizler */
+        function hideMessage() {
+            messageOverlay.classList.add('hidden');
+        }
+
+        // --- Olay Dinleyicileri ---
+
+        // Yeniden Başla butonu
+        restartButton.addEventListener('click', startQuiz);
+
+        // Sayfa yüklendiğinde testi başlat
+        document.addEventListener('DOMContentLoaded', startQuiz);
+
+    </script>
+</body>
+</html>
+
+
+
+
+
